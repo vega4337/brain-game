@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+  match /users/{uid}/players/{pid} {
+   allow read,write: if owns(uid) && pid.matches('[a-f0-9-]{36}');
+   allow list: if owns(uid);
+   match /runs/{run} {
+    allow read: if owns(uid);
+    allow create: if owns(uid) && request.resource.data.id == run;
+    allow update: if owns(uid) && request.resource.data == resource.data;
+   }
+   match /devices/{device} {
+    allow read,delete: if owns(uid);
+    allow create,update: if owns(uid) && request.resource.data.keys().hasOnly(['zone','token'])
+      && request.resource.data.token is string && request.resource.data.token.size() < 4096
+      && request.resource.data.zone is string && request.resource.data.zone.size() < 80;
+   }
+  }
+  match /leagues/{code}/scores/{id} {
+   function valid() {return code.matches('[a-f0-9-]{36}') && request.auth != null;}
+   function score() {
+    let r = request.resource.data;
+    return valid() && owns(r.uid) && id == r.uid + '_' + r.player
+     && r.player.matches('[a-f0-9-]{36}') && r.name is string && r.name.size() <= 24
+     && r.keys().hasOnly(['uid','player','name','date','week','today','total'])
+     && r.total is int && r.total >= 0 && (r.today == null || r.today is int)
+     && r.week is string && r.date is string;
+   }
+   allow read: if valid();
+   allow create: if score();
+   allow update: if owns(resource.data.uid) && score();
+   allow delete: if owns(resource.data.uid);
+  }
+ }
+}
