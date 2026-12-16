@@ -38,10 +38,12 @@ export function clean(raw){
  for(const [k,v] of Object.entries(p.prefs)){
   const n=raw.prefs?.[k]
   if(typeof v==='boolean'&&typeof n==='boolean')p.prefs[k]=n
-  if(typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(n))p.prefs[k]=n
+  if(k!=='language'&&typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(n))p.prefs[k]=n
   if(typeof v==='number'&&Number.isInteger(n)&&n>=0&&n<=({theme:3,level:5,weekly:6})[k])p.prefs[k]=n
   if(k==='days'&&Array.isArray(n))p.prefs.days=n.filter(x=>Number.isInteger(x)&&x>=0&&x<7)
  }
+ p.prefs.language=['en','es'].includes(raw.prefs?.language)?raw.prefs.language:''
+ p.prefs.guides=keys.filter(k=>Array.isArray(raw.prefs?.guides)&&raw.prefs.guides.includes(k))
  const num=n=>Number.isSafeInteger(n)&&n>=0?n:0
  const date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?d:null
  const l=raw.legacy||{}

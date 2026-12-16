@@ -69,7 +69,7 @@ test('offline list covers all imports and only local files',()=>{
  }
 })
 // Virtual clock and minimal board adapter. Exercise the same input gate as a tap.
-function harness(t,game,d=2){
+function harness(t,game,d=2,help){
  let now=0,id=0,finished,queue=new Map()
  const add=(fn,ms,repeat=false)=>{queue.set(++id,{fn,time:now+ms,repeat,ms});return id}
  t.mock.method(globalThis,'setTimeout',(f,n)=>add(f,n))
@@ -82,7 +82,7 @@ function harness(t,game,d=2){
   return nodes.get(q)
  }
  const root=node('main'),board=node('#board')
- const cancel=play(root,{game,d,seed:'suite',prefs:{}},r=>finished=r,()=>{})
+ const cancel=play(root,{game,d,seed:'suite',prefs:{},help},r=>finished=r,()=>{})
  function step(){
   const [i,job]=[...queue].sort((a,b)=>a[1].time-b[1].time)[0]
   now=job.time
@@ -97,7 +97,7 @@ function harness(t,game,d=2){
   now+=30
   board.onclick({target:{closest:()=>({...node('button'),dataset:{v}})}})
  }
- return {node,board,step,until,tap,cancel,result:()=>finished,queue}
+ return {node,board,step,until,tap,cancel,result:()=>finished,queue,now:()=>now}
 }
 for(const game of keys)test(game+' accepts input and cancels all callbacks',t=>{
  const g=harness(t,game)
@@ -133,4 +133,93 @@ for(const game of ['Focus','Math','Switch','Dual'])test(game+' finishes on time 
  g.tap(0);g.tap(0);g.until(g.result)
  assert.equal(g.result().correct+g.result().wrong,1)
  assert.equal(g.queue.size,0)
+})
+import {language,detect,t as tr} from '../i18n.js'
+import {guide,learned,remember} from '../guide.js'
+import {reminders} from '../schedule.js'
+
+test('Spanish regional defaults and isolated, restorable player settings',()=>{
+ assert.equal(detect('es-MX'),'es')
+ assert.equal(detect('es-ES'),'es')
+ assert.equal(detect('en-US'),'en')
+ const a=fresh('A'),b=fresh('B')
+ a.prefs.language='es'
+ remember(a,'Dual');remember(a,'Dual')
+ assert.deepEqual(a.prefs.guides,['Dual'])
+ assert.ok(!learned(a,'Focus')&&!learned(b,'Dual'))
+ const restored=clean(JSON.parse(JSON.stringify(a)))
+ assert.equal(restored.prefs.language,'es')
+ assert.ok(learned(restored,'Dual'))
+ const original=clean({name:'Before',sessions:[]})
+ assert.ok(!learned(original,'Dual'))
+ restored.prefs.guides=[]
+ assert.ok(!learned(restored,'Dual'))
+})
+const practice={
+ Math:['pick-12'],Focus:['pick-red'],Dual:['next','pick-12','pick-7','pick-3','pick-9'],
+ Memory:['next','pick-0','pick-4','pick-7'],Recall:['next','pick-7','pick-3','pick-9'],
+ Chimp:['pick-2','pick-6','pick-4'],Reaction:['pick-go'],Switch:['pick-blue','pick-square']
+}
+for(const locale of ['en','es'])for(const k of keys)test(locale+' · '+k+' interactive lesson',t=>{
+ language(locale)
+ t.after(()=>language('en'))
+ const dialog={open:false,showModal(){this.open=true},close(){this.open=false}}
+ let started=0,callback
+ t.mock.method(globalThis,'setTimeout',fn=>{callback=fn;return 1})
+ guide(dialog,{game:k,d:2},{begin:hide=>{assert.equal(hide,true);started++},leave:()=>assert.fail()})
+ function click(action){
+  assert.ok(dialog.innerHTML.includes('data-guide="'+action+'"'),action)
+  dialog.onclick({target:{closest:()=>({dataset:{guide:action}})}})
+ }
+ click('practice')
+ if(k==='Reaction')callback()
+ for(const action of practice[k])click(action)
+ assert.match(dialog.innerHTML,locale==='es'?/¡Lo lograste!/:/You got it!/)
+ assert.equal(started,0)
+ click('begin')
+ assert.equal(started,1)
+ assert.equal(dialog.open,false)
+})
+test('Spanish UI includes reports, game library, account, schedule and profile',t=>{
+ language('es');t.after(()=>language('en'))
+ const p=fresh('Blue'),s=stats(p)
+ assert.match(library(s,'All'),/Doble tarea/)
+ assert.match(home(p,s),/Entrenamiento diario/)
+ assert.match(progress(p,30,'All',5),/Informe mensual/)
+ assert.match(profile(p,s,[p],'Sign in to sync'),/Inicia sesión para sincronizar/)
+ assert.match(profile(p,s,[p],'Sign in to sync'),/>Blue</)
+ assert.match(reminders(p.prefs,true),/Miércoles/)
+ assert.equal(tr('Home'),'Inicio')
+})
+test('opening help freezes elapsed time, inputs and response latency',t=>{
+ let resume
+ const g=harness(t,'Math',2,(offer,fn)=>{assert.equal(offer,false);resume=fn})
+ g.until(()=>g.board.innerHTML?.includes('choices'))
+ const original=g.board.innerHTML
+ g.node('#help').onclick()
+ g.tap(1)
+ for(let i=0;i<450;i++)g.step()
+ assert.equal(g.board.innerHTML,original)
+ assert.equal(g.result(),undefined)
+ resume();g.tap(1);g.until(g.result)
+ assert.equal(g.result().avgMs,30)
+ assert.equal(g.result().correct+g.result().wrong,1)
+})
+test('three consecutive early taps offer a single refresher per run',t=>{
+ let offered=0
+ const g=harness(t,'Reaction',2,(offer,resume)=>{assert.ok(offer);offered++;resume()})
+ for(let i=0;i<6;i++){
+  g.until(()=>g.board.innerHTML?.includes('Wait…'))
+  g.tap(0)
+  assert.equal(offered,i<2?0:1)
+ }
+ g.cancel()
+})
+test('Spanish play changes labels while preserving the underlying answers',t=>{
+ language('es');t.after(()=>language('en'))
+ const g=harness(t,'Focus')
+ g.until(()=>g.board.innerHTML?.includes('choices'))
+ assert.match(g.board.innerHTML,/Elige el color de las letras/)
+ assert.match(g.board.innerHTML,/Rojo/)
+ g.cancel()
 })

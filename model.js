@@ -12,7 +12,7 @@ export const keys=Object.keys(games)
 export const levels=['Beginner','Intermediate','Advanced','Expert','Master']
 export const ranks=['Rookie','Apprentice','Thinker','Strategist','Specialist','Expert','Master','Grandmaster','Genius','Legend']
 export const themes=['Midnight','Daylight','Aurora','Sunset']
-export const fmt=n=>Math.round(n).toLocaleString()
+export const fmt=n=>Math.round(n).toLocaleString(globalThis.document?.documentElement.lang==='es'?'es-MX':'en-US')
 export const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0
 export const mean=(a,k)=>Math.round(avg(a.map(s=>s[k])))
 export const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
@@ -32,7 +32,7 @@ export function daily(date=day()){
 }
 export function fresh(name='Player 1'){
  return {id:crypto.randomUUID(),name,email:'',sessions:[],legacy:{},prefs:{
-  sound:true,haptics:true,theme:0,level:0,time:'07:30',evening:'19:00',quiet:'21:00',wake:'07:00',
+  language:'',guides:[],sound:true,haptics:true,theme:0,level:0,time:'07:30',evening:'19:00',quiet:'21:00',wake:'07:00',
   days:[1,2,3,4,5,6,0],weekly:0,protect:true,report:true,badges:true,challenges:true,remind:true
  }}
 }

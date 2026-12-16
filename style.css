@@ -126,3 +126,52 @@ button,div,b{overflow-wrap:anywhere}
 @keyframes ring{from{--xp:0%}}
 .scorecard .good{color:#dafa79}
 @media(min-width:531px) and (max-width:649px){.track{right:-28px}.hero h1{max-width:57%}}
+
+.languages{display:flex;gap:2px;padding:3px;background:var(--soft);border-radius:14px}
+.languages button{min-height:34px;padding:5px 9px;border:0;background:none;font-size:13px;color:var(--muted);border-radius:11px}
+.languages [aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.guide{gap:13px}
+.guide>.row{justify-content:flex-start}
+.guide .pad button:last-child:nth-child(9){grid-column:auto}
+.guide .pad button{font-size:20px;min-height:48px}
+.lessons{border-radius:16px;background:var(--soft);padding:3px 14px}
+.lesson,.remember{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lesson{min-height:46px;padding:8px 0}
+.lesson+.lesson{border-top:1px solid var(--line)}
+.lesson>b{text-align:right}
+.remember{justify-content:flex-start;font-size:14px}
+.remember input{flex-shrink:0}
+.demo{padding:14px 0;text-align:center}
+.sampleInk{display:inline-block;border-radius:10px;background:#0e1020;padding:4px 12px}
+.marked{color:var(--bg);background:var(--good)}
+.hint{outline:2px solid var(--good)}
+.guideStatus{color:var(--bad);font-weight:650}
+.guideStatus:empty{display:none}
+#help{justify-self:center}
+body.play main{gap:6px}
+html[lang=es] .hero h1{max-width:60%}
+html[lang=es] .grid b{font-size:15px}
+html[lang=es] #board small{letter-spacing:.6px}
+@media(max-width:490px){
+ header .pill span{display:none}
+ header,header .row,.brand{gap:6px}
+ header .pill{padding:5px 7px}
+ .brand{font-size:19px}
+ .brand img{width:27px}
+ .languages button{padding:5px 7px}
+ .avatar{width:33px;height:33px}
+ .grid .pill{padding:5px;font-size:9px;right:6px}
+ .metrics small{font-size:12px}
+ html[lang=es] .hero h1{font-size:27px}
+ html[lang=es] .hero .eyebrow{font-size:10px;letter-spacing:1px}
+ .arena .hud{font-size:13px}
+ .arena .hud strong{font-size:17px}
+}
+@media(max-width:364px){
+ .brand img{display:none}
+ .languages button{font-size:12px;padding:5px}
+ .brand{font-size:17px}
+ .grid .pill{position:static}
+ .hero .eyebrow{max-width:64%}
+ nav button{padding:6px 1px}
+}

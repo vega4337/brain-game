@@ -35,3 +35,9 @@ The checked-in config intentionally disables network accounts. Local play does n
 5. Verify with two test accounts, separate browsers, airplane mode, simultaneous new sessions, league join/leave and trusted devices. Check a push both before and after completing a workout. Push uses the time zone when enabled and a 15-minute scheduler. Re-enable after changing time zones. Delivery can be delayed or suppressed by device settings. A workout completed offline cannot suppress a server reminder until synced.
 
 This implementation is sized for a small family. Sync reads the linked histories and the scheduler reads registered devices. Monitor usage before expanding. Only share a league code with trusted people. Anyone signed in with that code can see shared names, scores and player identifiers. Private email and full session history are stored separately. A shared browser is not a privacy boundary. For a public service consider a dedicated origin, anti-abuse measures and incremental sync.
+
+## Languages and tutorials
+
+Use EN / ES in the header. Until a player chooses, Spanish device locales default to Spanish and other locales to English. Choosing a language saves it with that player. Home Screen notifications use the last active language on that installation. Names, scores, challenge seeds, and game identifiers are unchanged.
+
+Each player gets a short walkthrough per game on first launch, including workouts. Existing profiles get one introduction to each game after this upgrade. Leave “Skip this tutorial next time” checked when starting to remember that game. Profile > Reset tutorials clears only this player's tutorial choices. How to play pauses a live round, including countdown and response clocks. The help offer appears once per round after three consecutive errors. Guided practice uses fixed examples and has no scoring or timer. Tutorial choices and language travel with backups and linked profile preferences.

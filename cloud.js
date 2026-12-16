@@ -1,3 +1,4 @@
+import {lang} from './i18n.js'
 import {firebaseConfig,vapidKey} from './config.js'
 import {clean} from './store.js'
 import {standing,day,weekStart,stats} from './model.js'
@@ -19,6 +20,7 @@ export async function connect(mode,email,password,cb){
  if(cb)listener=cb
  if(!ready)ready=initialize().catch(e=>{ready=null;throw e})
  await ready
+ auth.languageCode=lang
  if(mode==='google')await A.signInWithPopup(auth,new A.GoogleAuthProvider())
  if(mode==='signin')await A.signInWithEmailAndPassword(auth,email,password)
  if(mode==='signup')await A.createUserWithEmailAndPassword(auth,email,password)
