@@ -1,4 +1,4 @@
-const version='mindsprint-v5-01'
+const version='mindsprint-v5-02'
 const files=['./','./index.html','./style.css','./app.js','./views.js','./model.js','./play.js','./store.js',
  './art.js','./schedule.js','./cloud.js','./config.js','./icon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const paths=new Set(files.map(p=>new URL(p,self.registration.scope).pathname))

@@ -1,4 +1,23 @@
 {
- "firestore":{"rules":"firestore.rules"},
- "functions":{"source":"functions","runtime":"nodejs22"}
+  "firestore": {
+    "rules": "firestore.rules",
+    "location": "us-central1"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "MindSprint",
+        "supportEmail": "mindsprint@icloud.com",
+        "authorizedRedirectUris": [
+          "https://mindsprint-4337.firebaseapp.com/__/auth/handler",
+          "https://vega4337.github.io"
+        ]
+      }
+    }
+  }
 }
