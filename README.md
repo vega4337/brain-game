@@ -44,11 +44,11 @@ Each player gets a short walkthrough per game on first launch, including workout
 
 ## RareMind
 
-Open RareMind from Home, Games or Family. A direct link ending in #rare opens its menu. Each game has seven prompts. Timed modes allow 25 seconds per answer. A day and language select the daily set. Family links carry a seed, language and target score. Recipients need the same deck version. Scores are self-reported and a shared link carries no names or typed answers. Daily replays are allowed. RareMind tracks its own results separately from the training index and weekly league.
+Open RareMind from Home, Games or Family. A direct link ending in #rare opens its menu. Each game has seven prompts. The submarine dives to 20, 80, 240, 600 or 1,000 meters for awards of 10, 30, 60, 85 or 100 points. A miss brings it to the surface. The animation respects reduced motion settings. Timed modes allow 25 seconds per answer. A day and language select the daily set. Family links carry a seed, language and target score. Recipients need the same deck version. Scores are self-reported and a shared link carries no names or typed answers. Daily replays are allowed. RareMind tracks its own results separately from the training index and weekly league.
 
-Unlimited and Relaxed use a new seed, avoid recent questions and adjust estimates using recent answer choices on the device across profiles, including linked history. Repeated choices gradually lose points. Daily and Family use fixed estimates so a challenge stays comparable. Tiers are estimates, not percentages of global players. The game retains up to 80 completed rounds per profile, including question and matching answer IDs, dates, totals, modes and languages. These records travel in backups and with linked Firebase profile metadata. Free text is omitted.
+Unlimited and Relaxed use a new seed, avoid recent questions and adjust estimates using recent answer choices on the device across profiles, including linked history. Repeated deck choices gradually lose points. Daily and Family use fixed deck estimates. Newly judged answers may vary across devices until a verdict is shared. Tiers are estimates, not percentages of global players. The game retains up to 80 completed rounds per profile, including question and matching answer IDs, dates, totals, modes and languages. These records travel in backups and with linked Firebase profile metadata. Free text is omitted.
 
-The offline deck includes 62 topics in two languages. Word rules apply to the primary name in the question language. Three of the seven prompts normally have constraints. Constrained prompts can recur with different rules. Acceptable answers outside the list can be missed. Keep topic and answer order stable when extending the data because history uses their indices. Rebuild from the project root with the versions in tools/compile.py using python tools/compile.py. Run node --test tests/*.mjs and update the worker cache version before releasing changes.
+The offline deck includes 62 topics in two languages. Word rules apply to the primary name in the question language. Three of the seven prompts normally have constraints. Constrained prompts can recur with different rules. Some categories inherit other topics. For example, anything wearable counts as something you could pack. Offline, unknown answers can be retried after reconnecting. Keep topic and answer order stable when extending the data because history uses their indices. Rebuild from the project root with the versions in tools/compile.py using python tools/compile.py. Run node --test tests/*.mjs and update the worker cache version before releasing changes.
 
 ### Optional online features
 
@@ -59,7 +59,36 @@ For CLI setup on an unprovisioned project, run the following from the repo root 
     npx -y firebase-tools@latest login
     npx -y firebase-tools@latest init ailogic --project mindsprint-4337
 
-Review quota, billing and App Check settings in Firebase before enabling public use. Keep API secrets out of this client. Signed-in players can request a pack under Optional AI. The first request each week generates up to seven prompts per language, cached on the device until the week changes. Loading the pack adds one bonus slot to each solo round during the visit. An unlisted response on an unconstrained solo question can be sent to Gemini only by tapping the review button. AI results may be inaccurate. Daily and Family never use the model. Test each feature after provisioning and confirm an offline round still works.
+The Gemini option starts enabled. Turn it off in RareMind to keep answer checks on the device. All four modes check the deck and saved scores first. For an unfamiliar answer, online checks try the shared cache for verified accounts, then send the question, spelling condition, language and response to Gemini through Firebase AI Logic. Guests can also use Gemini after App Check succeeds. Avoid entering personal information. Gemini can make mistakes. If service or quota limits prevent a check, the timer stays paused and the player can retry or pass without points. No live web searches are performed.
+
+Select **Weekly questions** to request a batch of seven bonus prompts. The game caches the pack locally by language and week. Loading the pack replaces one slot per solo round during the visit. Monitor model usage, project quotas and verified App Check traffic before broad distribution. No Cloud Functions are required for this feature.
+
+The device and each linked profile retain up to 200 validated positive scores keyed by a digest of the prompt, spelling condition, language and answer. A digest avoids storing typed words but can still be guessed by testing candidate answers. Shared score documents contain just the point tier and creation time. Existing profiles and local checks keep working if sharing is unavailable.
+
+### Share accepted scores across accounts
+
+In [Firestore Rules](https://console.firebase.google.com/project/mindsprint-4337/firestore/rules), check for an existing `rareVerdicts` block. If absent, copy this block immediately below the line `match /databases/{database}/documents {`. Keep all existing player and league rules. Review the diff and select **Publish**. Reload the app after publication.
+
+```
+  match /rareVerdicts/{key} {
+   function verified() {
+    return request.auth != null && request.auth.token.email_verified == true
+     && key.matches('^[a-f0-9]{64}$');
+   }
+   function isValidVerdict() {
+    let v = request.resource.data;
+    return v.keys().hasOnly(['points','created'])
+     && v.keys().hasAll(['points','created'])
+     && v.points is int && v.points in [10,30,60,85,100]
+     && v.created is timestamp && v.created == request.time;
+   }
+   allow get: if verified();
+   allow create: if verified() && isValidVerdict();
+   allow list,update,delete: if false;
+  }
+```
+
+These prototype rules allow verified users to read one score by its exact ID and create a valid tier once. They deny listing, editing and deleting scores. Review the full active rules before wider release, including any overlapping grants. A signed-in user could submit a made-up tier because Firestore cannot verify a Gemini call. Use this for friendly play only.
 
 ### Deck credits
 

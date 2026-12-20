@@ -3,8 +3,8 @@ import {day} from './model.js'
 import {esc} from './art.js'
 import {tone,unlock} from './play.js'
 import {points,match,round,score,mergeRare} from './rare-engine.js'
-import {weekly,review} from './rare-ai.js'
-import {cloud} from './cloud.js'
+import {weekly,checkUnknown} from './rare-ai.js'
+import {ocean} from './rare-ocean.js'
 
 const palette=['#aeb4d0','#9cd7ff','#7cebc5','#cca6ff','#ffab83','#ffdf87']
 const color=n=>palette[points.indexOf(n)+1]
@@ -15,10 +15,13 @@ export function rareMind(root,player,players,persist,copy,exit,params){
  const language=shared&&['en','es'].includes(params.get('l'))?params.get('l'):lang
  const t=(a,b)=>language==='es'?b:a
  const target=shared?Math.min(700,Math.max(0,Number(params.get('score'))||0)):0
- const tiers=t(['Miss','Common','Familiar','Unusual','Rare','Stellar'],['Sin puntos','Común','Familiar','Inusual','Rara','Estelar'])
+ const tiers=t(['Miss','Common','Familiar','Unusual','Rare','Legendary'],['Sin puntos','Común','Familiar','Inusual','Rara','Legendaria'])
  const names={daily:t('Daily challenge','Reto diario'),free:t('Unlimited','Ilimitado'),family:t('Family challenge','Reto familiar'),relax:t('Relaxed','Sin prisa')}
  const labels=t({}, {Life:'Vida',Nature:'Naturaleza',Play:'Ocio',World:'Mundo',Map:'Geografía',Cities:'Ciudades',Food:'Comida',Science:'Ciencia',Bonus:'Extra'})
  let mode,seed,questions,rows=[],timer,deadline,history,playing=false,revision=0,bonus=[],date,challenge=shared
+ let ai=true
+ const pref='rare-auto-'+player.id
+ try{ai=localStorage.getItem(pref)!=='off'}catch{}
  const solo=()=>mode==='free'||mode==='relax'
  const runs=()=>mergeRare(player.rare||[]).filter(r=>r.lang===language)
  const head=(right='')=>`<div class="row">${button('exit','‹ MindSprint','rm-back')}<span class="rm-brand"><i>✦</i> RareMind</span>${right}</div>`
@@ -28,14 +31,16 @@ export function rareMind(root,player,players,persist,copy,exit,params){
   window.scrollTo(0,0)
  }
  const label=n=>tiers[points.indexOf(n)+1]
- const steps=()=>`<div class="rm-steps">${questions.map((_,i)=>`<span class="${i===rows.length?'now':''}" style="${rows[i]?'background:'+color(rows[i].pts):''}"></span>`).join('')}</div>`
+ const steps=(pending=false)=>`<div class="rm-steps">${questions.map((_,i)=>`<span class="${i===rows.length-(pending?1:0)?'now':''}" style="${rows[i]&&(!pending||i<rows.length-1)?'background:'+color(rows[i].pts):''}"></span>`).join('')}</div>`
  function lobby(){
   playing=false
   const records=runs()
   const best=Math.max(0,...records.filter(r=>r.date===day()&&r.mode==='daily').map(r=>r.total))
   const sub=(a,b)=>a+'<small>'+b+'</small>'
   draw(head()+`<img class="rm-cover" src="rare-art.svg" alt="">
-   <div class="rm-intro"><h1>RareMind</h1><p>${t('Think of a correct answer few people would pick.','Piensa en una respuesta correcta que pocos elegirían.')}</p></div>
+   <div class="rm-intro"><h1>RareMind</h1><p>${t('The rarer your answer, the deeper you dive.','Cuanto más rara sea tu respuesta, más profundo buceas.')}</p></div>
+   <label class="rm-setting"><input type="checkbox" id="rm-auto" ${ai?'checked':''}>${t('Check new answers with Gemini','Verificar respuestas nuevas con Gemini')}</label>
+   <small class="rm-privacy">${t('Only unfamiliar answers and prompts go to Gemini. Avoid personal details.','Solo enviamos a Gemini la pregunta y las respuestas desconocidas. Evita datos personales.')}</small>
    ${challenge?button('join',sub(t('Accept challenge','Aceptar reto'),t('Beat ','Supera ')+target+' / 700 · '+language.toUpperCase()),'rm-go rm-daily')+button('dismiss',t('Other modes','Otros modos'),'rm-skip'):
     button('daily',sub(names.daily+' →',t('7 questions · 25s each','7 preguntas · 25 s cada una')+(best?' · '+t('Best ','Récord ')+best:'')),'rm-go rm-daily')+
     `<div class="rm-modes">${button('free',sub(names.free,t('Fresh round · 25s','Nueva ronda · 25 s')))}${button('relax',sub(names.relax,t('No timer','Sin reloj')))}${button('family',sub(names.family,t('Play, then send the same seven questions','Juega y envía las mismas siete preguntas')))}</div>`}
@@ -43,8 +48,12 @@ export function rareMind(root,player,players,persist,copy,exit,params){
    <details><summary>${t('How to play & scoring','Cómo jugar y puntuar')}</summary>
    <p>${t('Type one answer per prompt. Some rounds add a spelling rule. We check the standard name in the round’s language, ignoring spaces and accents.','Escribe una respuesta por pregunta. Algunas tienen una regla de letras. Se usa el nombre habitual en el idioma de la partida, sin espacios ni acentos.')}</p>
    ${points.map(n=>`<div class="rm-answer" style="color:${color(n)}"><div>✦ ${label(n)}</div><b>${n}</b></div>`).join('')}
-   <p>${t('Scores estimate rarity from word frequency and typical answers. In solo modes, repeated picks from recent games on this device also earn less. Daily and family scores use the same scale for everyone. The offline list can miss valid answers.','Estimamos la rareza según la frecuencia de las palabras y las respuestas típicas. En solitario, las respuestas repetidas en este dispositivo también valen menos. Los retos usan la misma escala para todos. La lista sin conexión puede omitir respuestas válidas.')}</p></details>
-   ${!challenge&&cloud.user?`<details><summary>${t('Optional AI · Solo modes','IA opcional · En solitario')}</summary><p>${t('Get a weekly pack from Gemini for this visit. You can also ask Gemini to check an unlisted answer by sending the prompt and that answer. Avoid personal information. AI can make mistakes.','Obtén preguntas semanales de Gemini para esta visita. Puedes pedir a Gemini que revise una respuesta enviando la pregunta y tu respuesta. Evita datos personales. La IA puede equivocarse.')}</p><div class="rm-actions">${button('pack',bonus.length?t('Weekly pack ready ✓','Preguntas listas ✓'):t('Load weekly pack','Cargar preguntas semanales'))}</div></details>`:''}`)
+   <p>${t('Scores estimate rarity from word frequency and typical answers. In solo modes, repeated picks from recent games on this device also earn less. Daily and family scores use the same scale for everyone. Gemini can make mistakes. Positive scores may be reused by other players. If a check fails, retry it or pass.','Estimamos la rareza según la frecuencia de las palabras y las respuestas típicas. En solitario, las respuestas repetidas en este dispositivo también valen menos. Los retos usan la misma escala para todos. Gemini puede equivocarse. Otros jugadores pueden reutilizar las puntuaciones positivas. Si falla la verificación, inténtalo de nuevo o pasa.')}</p></details>
+   ${!challenge?`<details><summary>${t('Weekly questions · Solo modes','Preguntas semanales · En solitario')}</summary><p>${t('Generate seven new prompts together. A loaded pack adds a bonus prompt to each solo round.','Genera siete preguntas juntas. El paquete añade una pregunta extra a cada ronda individual.')}</p><div class="rm-actions">${button('pack',bonus.length?t('Weekly pack ready ✓','Preguntas listas ✓'):t('Load weekly pack','Cargar preguntas semanales'))}</div></details>`:''}`)
+  root.querySelector('#rm-auto').onchange=e=>{
+   ai=e.target.checked
+   try{localStorage.setItem(pref,ai?'on':'off')}catch{}
+  }
  }
  function begin(kind,key){
   unlock()
@@ -62,7 +71,7 @@ export function rareMind(root,player,players,persist,copy,exit,params){
    ${timed?'<div class="rm-time"><div></div></div>':''}
    <div class="rm-question"><div class="rm-tag">✦ ${esc(labels[q.group]||q.group)}${q.bonus?' · AI':''}</div><h2 id="rm-title">${esc(q.title)}</h2>${q.rule?`<b class="rm-rule" id="rm-rule">${esc(q.rule)}</b>`:''}</div>
    <form><input type="text" aria-labelledby="rm-title${q.rule?' rm-rule':''}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="${t('Your answer','Tu respuesta')}">
-   <button class="rm-go" type="submit">${t('Submit','Enviar')} →</button></form>${button('skip',t('Skip','Saltar'),'rm-skip')}`)
+   <button class="rm-go" type="submit">${t('Submit','Enviar')} →</button></form>${button('skip',t('Skip','Saltar'),'rm-skip')}<img class=\"rm-reef\" src=\"rare-art.svg\" alt=\"\">`)
   const input=root.querySelector('input')
   input.focus({preventScroll:true})
   root.querySelector('form').onsubmit=e=>{
@@ -85,35 +94,82 @@ export function rareMind(root,player,players,persist,copy,exit,params){
  function finish(raw,timeout=false){
   if(!playing)return
   playing=false
+  clearInterval(timer)
   const q=questions[rows.length],{answer,excluded}=match(q,raw,language)
   const pts=answer?score(q,answer,history):0
-  rows.push({q,raw,answer,excluded,pts,timeout})
-  if(player.prefs.sound)tone(pts?440+pts*5:190)
-  if(player.prefs.haptics&&navigator.vibrate)navigator.vibrate(22)
+  const row={q,raw,answer,excluded,pts,timeout}
+  rows.push(row)
+  if(raw&&!answer&&!excluded)return judge(row)
   reveal()
  }
+ async function judge(row){
+  draw(head(`<b>${total(rows)} pts</b>`)+steps(true)+
+    ocean(rows.at(-2)?.pts||0,0,row.raw,t('Checking','Verificando'),color(30),true)+
+    `<p>${t('Your timer is paused.','El reloj está en pausa.')}</p>`+button('pass',t('Pass without points','Pasar sin puntos'),'rm-skip'))
+  const current=revision
+  let verdict
+  try{
+   verdict=await checkUnknown(row.q,row.raw,language,player,{enabled:ai})
+  }catch(e){
+   const quota=/quota|429|resource.exhausted/i.test(String(e.code)+' '+String(e.message))
+   verdict={pts:0,pending:true,source:e.code==='rare/app-check'?'check':quota?'limit':'service'}
+  }
+  if(current!==revision)return
+  Object.assign(row,{pending:false},verdict)
+  reveal()
+ }
+ const reasonFor=r=>r.timeout?t('Time’s up','Se acabó el tiempo'):!r.raw||r.passed?t('Skipped','Omitida'):
+  r.excluded||r.source==='spelling'?t('Rule missed','Falla la regla'):
+  r.pending?t('Unverified','Sin verificar'):r.source==='private'?t('Try a word','Usa palabras'):t('Miss','Fallaste')
+ function feedback(row){
+  if(row.excluded||row.source==='spelling'){
+   const word=row.excluded?.name||row.standard
+   return t('We checked “'+word+'”. It doesn’t fit the letter rule.','Revisamos «'+word+'». No cumple la regla de letras.')
+  }
+  return ({
+   ai:t('Checked by Gemini','Verificada por Gemini'),
+   known:t('Previously accepted answer','Respuesta aceptada anteriormente'),
+   rejected:t('Gemini did not accept this answer.','Gemini no aceptó la respuesta.'),
+   private:t('Use a short answer without contact details.','Usa una respuesta corta sin datos de contacto.'),
+   local:t('Online checks are off.','La verificación en línea está desactivada.'),
+   offline:t('Offline. Reconnect to check this answer.','Sin conexión. Vuelve a conectarte para verificar.'),
+   check:t('App Check couldn’t verify this device.','App Check no pudo verificar este dispositivo.'),
+   limit:t('Gemini reached a usage limit. Try later.','Gemini alcanzó el límite de uso. Inténtalo después.'),
+   service:t('The online check didn’t finish.','No se completó la verificación.')
+  })[row.source]||''
+ }
  function reveal(){
-  const {q,raw,answer,excluded,pts,timeout,reviewed}=rows.at(-1)
+  const row=rows.at(-1)
+  const {q,raw,answer,pts,pending}=row
+  if(!pending){
+   if(player.prefs.sound)tone(pts?440+pts*5:190)
+   if(player.prefs.haptics&&navigator.vibrate)navigator.vibrate(22)
+  }
   const sample=q.answers.filter(a=>a!==answer).sort((a,b)=>b.rank-a.rank)[0]
-  const reason=timeout?t('Time’s up','Se acabó el tiempo'):!raw?t('Skipped','Omitida'):excluded?t('Doesn’t fit the rule','No cumple la regla'):reviewed?t('Not accepted by AI','IA no aceptó'):t('Not on the list','Fuera de la lista')
-  draw(head(`<b>${total(rows)} pts</b>`)+steps()+`<small>${esc(q.title)} ${esc(q.rule)}</small>
-  <div class="rm-result" role="status" style="--tier:${color(pts)}"><div class="rm-tag" style="color:var(--tier)">${pts?label(pts):reason}${reviewed?' · AI':''}</div>
-  <div class="rm-medal">+${pts}</div><h2>${esc(answer?.name||excluded?.name||raw||'—')}</h2>
-  ${raw&&answer&&raw.toLowerCase()!==answer.name.toLowerCase()?`<small>${t('You typed','Escribiste')} “${esc(raw)}”</small>`:''}
-  <div class="rm-answer"><div><small>${t('Another possibility','Otra posibilidad')}</small>${esc(sample.name)}</div><b>+${score(q,sample,history)}</b></div></div>
-  <div class="rm-actions">${button('next',(rows.length===7?t('See results','Ver resultados'):t('Next question','Siguiente pregunta'))+' →','rm-go')}
-  ${solo()&&cloud.user&&raw&&!pts&&!excluded&&!q.rule&&!reviewed?button('review',t('Send answer to Gemini for review','Enviar respuesta a Gemini para revisión')):''}
-  </div>`)
+  const name=answer?.name||raw||'—'
+  const status=pts?label(pts):reasonFor(row)
+  const note=feedback(row)
+  const prev=rows.at(-2)?.pts||0
+  draw(head(`<b>${total(rows)} pts</b>`)+steps(pending)+`<p class="rm-context">${esc(q.title)}${q.rule?' · '+esc(q.rule):''}</p>
+   ${ocean(prev,pending?null:pts,name,status,color(pts))}
+   ${name.length>13?`<b>${esc(name)}</b>`:''}
+   ${note?`<p class="rm-reason">${esc(note)}</p>`:''}
+   ${raw&&answer&&raw.toLowerCase()!==answer.name.toLowerCase()?`<small>${t('You typed','Escribiste')} “${esc(raw)}”</small>`:''}
+   <div class="rm-actions">
+    ${pending&&ai?button('retry',t('Retry check','Volver a verificar'),'rm-go'):''}
+    ${button('next',pending?t('Pass without points','Pasar sin puntos'):(rows.length===7?t('See results','Ver resultados'):t('Next question','Siguiente pregunta'))+' →',pending&&ai?'':'rm-go')}
+   </div>
+   <div class="rm-answer"><div><small>${t('Another possibility','Otra posibilidad')}</small>${esc(sample.name)}</div><b style="color:${color(score(q,sample,history))}">+${score(q,sample,history)}</b></div>`)
  }
  function result(){
   const sum=total(rows)
   player.rare=mergeRare(player.rare||[],[{id:crypto.randomUUID(),time:Date.now(),total:sum,mode,lang:language,date,
    codes:rows.map(r=>r.q.code),picks:rows.filter(r=>r.answer&&!r.q.bonus).map(r=>r.q.id+':'+r.answer.i)}])
   persist()
-  draw(head()+`<div class="rm-result"><div class="rm-tag">${names[mode]}</div><div class="rm-medal" style="--tier:var(--gold)">${sum}<small> / 700</small></div>
+  draw(head()+`<div class="rm-result"><div class="rm-tag">${names[mode]}</div><div class="rm-medal rm-total" style="--tier:var(--gold)">${sum}<small> / 700</small></div>
    <p>${challenge?(sum>target?t('You won!','¡Ganaste!'):sum===target?t('Tie','Empate'):t('Target','Meta'))+' · '+target:rows.filter(r=>r.pts).length+t(' of 7 scored',' de 7 con puntos')}</p></div>
    <div class="rm-actions">${!solo()?button('share',t('Share challenge','Compartir reto'),'rm-go'):button(mode,t('New round','Nueva ronda'),'rm-go')}${button('menu',t('More modes','Más modos'))}</div>
-   ${rows.map(r=>`<div class="rm-answer"><span style="color:${color(r.pts)}">✦</span><div><small>${esc(r.q.title)} · ${esc(r.q.rule||label(r.pts))}</small>${esc(r.answer?.name||r.raw||'—')}</div><b style="color:${color(r.pts)}">+${r.pts}</b></div>`).join('')}`)
+   ${rows.map(r=>`<div class="rm-answer"><span style="color:${color(r.pts)}">✦</span><div><small>${esc(r.q.title)} · ${esc([r.q.rule,r.pts?label(r.pts):reasonFor(r)].filter(Boolean).join(' · '))}</small>${esc(r.answer?.name||r.raw||'—')}</div><b style="color:${color(r.pts)}">+${r.pts}</b></div>`).join('')}`)
  }
  async function click(e){
   const b=e.target.closest('[data-rm]')
@@ -124,6 +180,12 @@ export function rareMind(root,player,players,persist,copy,exit,params){
   if(k==='join')return begin('family',link)
   if(Object.hasOwn(names,k))return begin(k)
   if(k==='skip')return finish('')
+  if(k==='retry')return judge(rows.at(-1))
+  if(k==='pass'){
+   const row=rows.at(-1)
+   row.passed=true;row.pending=false;row.source=''
+   return reveal()
+  }
   if(k==='next')return rows.length===7?result():ask()
   if(k==='share'){
    const url=location.href.split(/[?#]/)[0]+'#'+new URLSearchParams({rare:seed,l:language,score:total(rows)})
@@ -133,19 +195,13 @@ export function rareMind(root,player,players,persist,copy,exit,params){
    }
    return copy(url)
   }
-  if(k!=='pack'&&k!=='review')return
+  if(k!=='pack')return
   const current=revision
   b.disabled=true;b.textContent=t('Checking…','Consultando…')
   try{
-   if(k==='pack'){
-    const pack=await weekly(language)
-    if(current!==revision)return
-    bonus=pack;b.textContent=t('Weekly pack ready ✓','Preguntas listas ✓')
-   }else{
-    const row=rows.at(-1),n=await review(row.q,row.raw)
-    if(current!==revision)return
-    row.reviewed=true;row.pts=n;reveal()
-   }
+   const pack=await weekly(language)
+   if(current!==revision)return
+   bonus=pack;b.textContent=t('Weekly pack ready ✓','Preguntas listas ✓')
   }catch(error){
    if(current!==revision)return
    b.disabled=false

@@ -15,24 +15,36 @@ export function topics(lang){
   })
   return {id,group,title:j?es:en,answers}
  })
+ // Inherit whole categories. Keep existing IDs stable for old profiles.
+ for(const [to,from] of [[2,38],[22,21],[39,13],[39,15],[39,19],[39,16]]){
+  const target=result[to],keys=new Set(target.answers.flatMap(a=>a.aliases))
+  for(const a of result[from].answers){
+   if(a.aliases.some(k=>keys.has(k)))continue
+   target.answers.push({...a,i:1000+from*100+a.i,rank:Math.round(16+.78*a.rank)})
+   for(const k of a.aliases)keys.add(k)
+  }
+ }
  memo.set(lang,result)
  return result
 }
 // Only keep distinct subsets with several legitimate answers. Letter rules
 // use the displayed language, so a shared challenge carries its language.
+const optionsByTopic=new WeakMap()
 export function variants(topic,lang){
+ const cached=optionsByTopic.get(topic)
+ if(cached?.lang===lang)return cached.list
  const list=[{...topic,rule:'',code:topic.id+'-0'}],sets=new Set()
  const add=(en,es,test)=>{
   const answers=topic.answers.filter(a=>test(a.key))
   const key=answers.map(a=>a.i).join()
   if(answers.length<5||answers.length===topic.answers.length||sets.has(key))return
   sets.add(key)
-  list.push({...topic,answers,rule:lang==='es'?es:en,code:topic.id+'-'+list.length})
+  list.push({...topic,answers,fits:test,rule:lang==='es'?es:en,code:topic.id+'-'+list.length})
  }
  for(const l of 'aeiorsntulcmdpbghfvy'){
   add('Contains '+l.toUpperCase(),'Contiene '+l.toUpperCase(),s=>s.includes(l))
   if(topic.answers.filter(a=>a.key.includes(l)).length>=4)
-   add('No '+l.toUpperCase(),'Sin '+l.toUpperCase(),s=>!s.includes(l))
+   add('Leave out the letter '+l.toUpperCase(),'Sin la letra '+l.toUpperCase(),s=>!s.includes(l))
  }
  for(const n of [4,5,6,7,8,9,10]){
   add(n+' letters or fewer',n+' letras o menos',s=>s.length<=n)
@@ -42,8 +54,9 @@ export function variants(topic,lang){
   const span=(a+'–'+b).toUpperCase()
   add('Starts with '+span,'Empieza con '+span,s=>s[0]>=a&&s[0]<=b)
  }
- add('A repeated letter','Una letra repetida',s=>new Set(s).size<s.length)
- add('No repeated letters','Sin letras repetidas',s=>new Set(s).size===s.length)
+ add('Use the same letter at least twice, anywhere in the name','Usa una misma letra al menos dos veces en el nombre',s=>new Set(s).size<s.length)
+ add('Use each letter only once','Usa cada letra una sola vez',s=>new Set(s).size===s.length)
+ optionsByTopic.set(topic,{list,lang})
  return list
 }
 function shuffle(a,rng){
@@ -123,4 +136,13 @@ export function mergeRare(...lists){
   Array.isArray(r.picks)&&r.picks.length<=7&&r.picks.every(k=>/^\d{1,4}:\d{1,5}$/.test(k))&&
   Array.isArray(r.codes)&&r.codes.length===7&&r.codes.every(k=>/^\d{1,4}-\d{1,4}$/.test(k)))
  return [...new Map(valid.map(r=>[r.id,{id:r.id,time:r.time,mode:r.mode,lang:r.lang,total:r.total,date:r.date,picks:r.picks,codes:r.codes}])).values()].sort((a,b)=>a.time-b.time).slice(-80)
+}
+
+// Only hashed question/answer IDs and approved score tiers are retained.
+export function mergeKnowledge(...lists){
+ const scores=new Map()
+ for(const list of lists)if(Array.isArray(list))for(const entry of list){
+  if(typeof entry==='string'&&/^[a-f0-9]{64}:(10|30|60|85|100)$/.test(entry))scores.set(entry.slice(0,64),entry)
+ }
+ return Array.from(scores.values()).slice(-200)
 }

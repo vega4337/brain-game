@@ -1,7 +1,31 @@
 rules_version = '2';
+// Data model
+// users/{uid}/players/{uuid}: owner-only profile and optional bounded rare history.
+// runs/{id}: owner-only immutable session. devices/{id}: zone and push token.
+// leagues/{uuid}/scores/{uid_player}: weekly and daily self-reported scores.
+// rareVerdicts/{64 lowercase hex characters}: points (integer), created (server
+// timestamp). Anonymous data, immutable, no user identifiers or raw responses.
+// Clients can attest to a score tier, but the rules cannot verify a model call.
 service cloud.firestore {
  match /databases/{database}/documents {
-  function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+  function isAuthenticated() { return request.auth != null; }
+  function owns(uid) { return isAuthenticated() && request.auth.uid == uid; }
+  match /rareVerdicts/{key} {
+   function verified() {
+    return request.auth != null && request.auth.token.email_verified == true
+     && key.matches('^[a-f0-9]{64}$');
+   }
+   function isValidVerdict() {
+    let v = request.resource.data;
+    return v.keys().hasOnly(['points','created'])
+     && v.keys().hasAll(['points','created'])
+     && v.points is int && v.points in [10,30,60,85,100]
+     && v.created is timestamp && v.created == request.time;
+   }
+   allow get: if verified();
+   allow create: if verified() && isValidVerdict();
+   allow list,update,delete: if false;
+  }
   match /users/{uid}/players/{pid} {
    allow read,write: if owns(uid) && pid.matches('[a-f0-9-]{36}');
    allow list: if owns(uid);

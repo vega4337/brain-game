@@ -1,31 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+<style>#reef:target ~ #pilot{display:none}</style>
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#191947"/><stop offset=".62" stop-color="#6352bb"/><stop offset="1" stop-color="#ffaf94"/></linearGradient>
- <linearGradient id="ice" x2=".9" y2=".4"><stop stop-color="#9bfbf2"/><stop offset="1" stop-color="#8977e8"/></linearGradient>
- <linearGradient id="trail"><stop stop-color="#ffe1ad" stop-opacity="0"/><stop offset="1" stop-color="#ffedb9"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#ffdb87" stop-opacity=".8"/><stop offset="1" stop-color="#fea373" stop-opacity="0"/></radialGradient>
- <path id="spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#fff6cd"/>
- <path id="pine" d="m0 0-6 22h3l-7 15h5l-9 17h28L5 37h5L3 22h3Z"/>
- <pattern id="night" width="143" height="82" patternUnits="userSpaceOnUse"><g fill="#fffce9"><circle r="1" cx="36" cy="32"/><circle r="1.7" cx="103" cy="55"/><circle r=".7" cx="91" cy="26"/><circle r=".9" cx="10" cy="8"/><circle r=".8" cx="54" cy="71"/></g></pattern>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#43ead4"/><stop offset=".12" stop-color="#11bcca"/><stop offset=".66" stop-color="#0964a1"/><stop offset="1" stop-color="#142954"/></linearGradient>
+ <linearGradient id="light" x2="0" y2="1"><stop stop-color="#eeffcc" stop-opacity=".52"/><stop offset="1" stop-color="#a5fcff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="glass" x1="0" x2="1" y2="1"><stop stop-color="#d6fffe"/><stop offset=".45" stop-color="#60d9df"/><stop offset="1" stop-color="#155784"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe883"/><stop offset=".56" stop-color="#ffad32"/><stop offset="1" stop-color="#e6792c"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#faffe4"/><stop offset="1" stop-color="#dcffdc" stop-opacity="0"/></radialGradient>
+ <path id="fish" d="M0 0Q14-11 32 0 14 11 0 0L-9 7V-7Z"/>
+ <path id="kelp" d="M0 0Q-19-37-4-52T-2-105Q22-79 10-54T0 0"/>
+ <path id="coral" stroke-linecap="round" stroke-width="8" d="M0 0V-33Q-18-43-13-65M0-14Q19-14 17-42M-13-48Q-30-47-27-61M17-30Q32-33 29-47"/>
+ <pattern id="dust" width="112" height="68" patternUnits="userSpaceOnUse" fill="#daffff" opacity=".56"><circle r="1.6" cx="33" cy="36"/><circle r="1" cx="58" cy="5"/><circle r="1.2" cx="80" cy="56"/><circle r="2" cx="4" cy="24"/></pattern>
 </defs>
-<path fill="url(#sky)" d="M0 0h640v260H0z"/>
-<path fill="url(#night)" d="M0 0h640v179H0z"/>
-<circle cx="356" cy="86" r="88" fill="url(#glow)"/>
-<path fill="url(#trail)" d="M83 120Q223 34 356 81L354 91Q235 43 83 120"/>
-<path stroke="url(#trail)" d="M96 151Q213 43 341 89M99 91Q205 35 305 63"/>
-<use href="#spark" transform="translate(356 86) scale(3.2)"/><use href="#spark" x="278" y="48"/><use href="#spark" x="211" y="101"/><use href="#spark" x="486" y="64"/><use href="#spark" x="119" y="44"/>
-<path fill="#7662b4" d="m0 160 68-34 88 51 90-48 71 40 65-57 84 65 77-38 97 15v106H0Z"/>
-<path fill="#47438f" d="m0 145 99-65 102 106 48-21 72 31 75-34 53 9 93-79 98 65v103H0Z"/>
-<path fill="url(#ice)" d="m0 145 99-65 102 106-67-47-29-29-8 25-17-16-18 20 5-22ZM449 171l93-79 98 65-77-35 16 27-33-21-10 20-7-26Z"/>
-<path fill="#292958" d="m0 143 123 39 72 20 88 18 135-21 106-33 116-20v114H0Z"/>
-<g fill="#191d40"><use href="#pine" transform="translate(49 85) scale(3)"/><use href="#pine" transform="translate(101 138) scale(2)"/><use href="#pine" transform="translate(149 171) scale(1.5)"/><use href="#pine" transform="translate(488 164) scale(1.7)"/><use href="#pine" transform="translate(556 117) scale(2.6)"/><use href="#pine" transform="translate(610 56) scale(3.5)"/></g>
-<path fill="#10142e" d="m0 178 120 37 103 15 43-14 84-8 99 17 191-49v84H0Z"/>
-<g transform="translate(318 185)">
-<path fill="#f47049" d="M-10 30Q-84 38-67-23Q-56-4-38-6Q-11-7-10 30"/>
-<path fill="#fff0cc" d="M-67-23Q-56-4-38-6L-44 0-34 3-43 8-37 15-59 13Q-74 5-67-23"/>
-<path fill="#ff9953" d="M-16 31Q-29 20-13-11L12-10Q29 19 16 31Z"/>
-<path fill="#ff9859" d="m-27-53 20 13 17 1 21-12-4 24 6 7-32 16-33-18 7-5Z"/>
-<path fill="#8c354b" d="m-23-46 10 9-9 4Zm49 2-10 7 9 5Z"/>
-<path fill="#fff2d2" d="M-31-22Q-11-28 0-15Q14-29 33-20L9-8 1 21-9-9Z"/>
-<g fill="#281c3f"><circle cx="-11" cy="-26" r="2.8"/><circle cx="12" cy="-26" r="2.8"/><path d="M-4-16H5L0-11Z"/></g>
+<g id="reef">
+ <path fill="url(#water)" d="M0 0h640v300H0z"/>
+ <path fill="url(#light)" d="M30 0h109L0 189V68ZM176 0h15L45 237H6ZM229 0h90L198 240H54ZM352 0h29l-74 240h-69ZM495 0h72l54 245H466Z"/>
+ <path fill="#95ffdf" opacity=".64" d="M0 0h640v11q-41-9-77 1t-92 0-92 2-80-1-98 0-114-1T0 15Z"/>
+ <path d="M0 27q40-12 93-6m44 6q33-11 78-4m-2 10 15-1m44-9q69-15 123 2m27-3 44-4m46 9q64-12 94-7" stroke="#d6fff3" stroke-width="4" opacity=".72" stroke-linecap="round"/>
+ <path fill="url(#dust)" d="M0 0h640v300H0z"/>
+ <g fill="#004c77" opacity=".6">
+  <use href="#fish" transform="translate(36 114) scale(1.4)"/><use href="#fish" x="95" y="100"/><use href="#fish" x="113" y="129"/><use href="#fish" x="158" y="111"/><use href="#fish" x="86" y="151"/>
+  <use href="#fish" transform="translate(561 61) scale(-1 .9)"/><use href="#fish" transform="translate(492 72) scale(-.8 .8)"/><use href="#fish" transform="translate(531 87) scale(-.7 .7)"/>
+ </g>
+ <path fill="#10477b" d="M0 158q50 13 69 63t116 35l59 44H0ZM440 300q32-68 97-73t103-87v160Z"/>
+ <g fill="#10375a"><use href="#kelp" transform="translate(619 263) scale(1.6)"/><use href="#kelp" transform="translate(566 288) rotate(-15)"/><use href="#kelp" transform="translate(52 278) rotate(14) scale(1.25)"/><use href="#kelp" transform="translate(84 292) rotate(25)"/></g>
+ <use href="#coral" transform="translate(600 275) scale(1.45)" stroke="#fd8578"/><use href="#coral" transform="translate(74 285) rotate(17) scale(.86)" stroke="#38dec0"/>
+ <path d="M0 237q89 20 135 35t159 14 130-5 122-14 94-41v74H0Z" fill="#082442"/>
+ <g fill="#0c213e"><use href="#kelp" transform="translate(30 298) rotate(-6) scale(1.5)"/><use href="#kelp" transform="translate(636 300) rotate(-12) scale(1.35)"/></g>
+</g>
+<g id="pilot" transform="translate(320 152)">
+ <g stroke="#142947" stroke-width="6" stroke-linejoin="round">
+  <path d="m-77 2-37-25v54l38-9Z" fill="#f08239"/>
+  <path d="M-35-46v-27h32v9h-16v18" fill="#ffc44c"/>
+  <path d="M-9-81H5v22H-9Z" fill="#ff7967"/>
+  <rect x="-87" y="-49" width="175" height="115" rx="57" fill="url(#gold)"/>
+  <path d="M-77 35q10 24 44 26h64q30 1 46-26Z" fill="#f06d36" stroke="none"/>
+  <path d="M-44 58q-13 12-10 20h106q4-8-10-20" fill="#34638b"/>
+  <path d="M85-8h15v29H85Z" fill="#ffec92"/>
+  <circle r="57" cy="0" fill="#305275"/><circle r="48" fill="url(#glass)" stroke="#88eeef" stroke-width="4"/>
+ </g>
+ <path d="M-29 34l7-20h44l7 20Q0 56-29 34" fill="#e7602d"/>
+ <path d="m-35-27 21 12q13-5 29 1l19-14-1 28 7 10L1 35-40 9l7-11Z" fill="#fb8135"/>
+ <path d="m-30-18 11 7-10 7Zm59-1-12 9 10 4Z" fill="#903742"/>
+ <path d="M-40 9Q-19-2 0 17 18-3 40 10 17 31 0 35-26 25-40 9" fill="#fff7d6"/>
+ <g fill="#132944"><circle r="4" cx="-15" cy="3"/><circle r="4" cx="16" cy="3"/><path d="M-6 14Q0 11 6 14L0 22Z"/></g>
+ <path d="M-27-31q17-14 38-9" stroke="white" stroke-linecap="round" stroke-width="6" opacity=".78"/>
+ <g fill="#315172"><circle r="4" cx="-70" cy="-5"/><circle r="4" cx="-70" cy="10"/><circle r="4" cx="70" cy="1"/></g>
+ <path d="m99-6 180-54V71L99 19" fill="url(#light)" opacity=".4"/>
+ <circle cx="101" cy="6" r="39" fill="url(#aura)"/>
+ <g stroke="#c3fffa" stroke-width="3"><circle cx="-141" cy="-22" r="8"/><circle cx="-167" cy="-45" r="12"/><circle cx="-134" cy="-64" r="5"/></g>
 </g></svg>
