@@ -1,15 +1,30 @@
 import {lang} from './i18n.js'
-import {firebaseConfig,vapidKey} from './config.js'
+import {firebaseConfig,vapidKey,appCheckSiteKey} from './config.js'
 import {mergeRare} from './rare-engine.js'
 import {clean} from './store.js'
 import {standing,day,weekStart,stats} from './model.js'
 export const cloud={enabled:!!firebaseConfig,status:firebaseConfig?'Sign in to sync':'Device only · Save a backup',user:null}
 const sdk='https://www.gstatic.com/firebasejs/13.5.1/firebase-'
-let app,auth,db,A,F,M,ready,listener
+let app,auth,db,A,F,M,ready,listener,verification
+// No debug tokens or fallback credentials. Only the registered host runs reCAPTCHA.
+async function prepareAppCheck(){
+ if(globalThis.location?.hostname!=='vega4337.github.io')return
+ const {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken}=await import(sdk+'app-check.js')
+ const instance=initializeAppCheck(app,{
+  provider:new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+  isTokenAutoRefreshEnabled:true
+ })
+ verification=()=>getToken(instance)
+}
 async function initialize(){
  const [core,authSDK,storeSDK]=await Promise.all(['app','auth','firestore'].map(n=>import(sdk+n+'.js')))
  A=authSDK;F=storeSDK
- app=core.initializeApp(firebaseConfig);auth=A.getAuth(app);db=F.getFirestore(app)
+ app=core.initializeApp(firebaseConfig)
+ try{await prepareAppCheck()}catch{
+  // If a content blocker prevents SDK loading, keep unrelated features available.
+  console.warn('MindSprint App Check unavailable')
+ }
+ auth=A.getAuth(app);db=F.getFirestore(app)
  A.onAuthStateChanged(auth,u=>{
   cloud.user=u
   cloud.status=u?'Signed in · Sync pending':'Sign in to sync'
@@ -112,6 +127,9 @@ export async function askRare(prompt,judge=false){
  if(!app||!cloud.user||!navigator.onLine)throw Error('Sign in online')
  let timer
  async function request(){
+  // Verify first so a failed check never sends an answer to the model.
+  const verified=await verification?.().catch(()=>null)
+  if(!verified?.token)throw Object.assign(Error('App Check unavailable'),{code:'rare/app-check'})
   const {getAI,getGenerativeModel,GoogleAIBackend}=await import(sdk+'ai.js')
   const ai=getAI(app,{backend:new GoogleAIBackend()})
   const model=getGenerativeModel(ai,{model:'gemini-4-hydrogen',generationConfig:{

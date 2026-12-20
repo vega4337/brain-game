@@ -52,7 +52,9 @@ The offline deck includes 62 topics in two languages. Word rules apply to the pr
 
 ### Optional online features
 
-Enable Firebase AI Logic with the Gemini Developer API for the existing project before testing AI. Run the following from the repo root using an authorized account.
+Use the Firebase AI Logic console to enable the Gemini Developer API. In Firebase App Check, register the existing MindSprint web app with the score-based reCAPTCHA Enterprise site key in config.js, restricted to vega4337.github.io. The app initializes App Check on this host before Auth and Firestore and checks for a valid token before sending prompts. The local deck runs independently. Other environments need their own App Check configuration for AI. Never commit a debug token or a legacy secret.
+
+For CLI setup on an unprovisioned project, run the following from the repo root using an authorized account.
 
     npx -y firebase-tools@latest login
     npx -y firebase-tools@latest init ailogic --project mindsprint-4337

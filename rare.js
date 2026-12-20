@@ -146,8 +146,12 @@ export function rareMind(root,player,players,persist,copy,exit,params){
     if(current!==revision)return
     row.reviewed=true;row.pts=n;reveal()
    }
-  }catch{
-   b.textContent=t('AI unavailable · Offline deck still works','IA no disponible · Puedes seguir jugando')
+  }catch(error){
+   if(current!==revision)return
+   b.disabled=false
+   b.textContent=error?.code==='rare/app-check'
+    ?t('App Check failed · Tap to retry','Falló App Check · Toca para reintentar')
+    :t('AI unavailable · Tap to retry','IA no disponible · Toca para reintentar')
   }
  }
  root.addEventListener('click',click)
