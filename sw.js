@@ -1,4 +1,4 @@
-const version='mindsprint-v5-07'
+const version='mindsprint-v5-08'
 const files=['./rare-ocean.js','./rare.js','./rare-engine.js','./rare-data.js','./rare-ai.js','./rare-art.svg','./rare.css','./','./index.html','./style.css','./app.js','./views.js','./model.js','./play.js','./store.js',
  './guide.js','./i18n.js','./art.js','./schedule.js','./cloud.js','./config.js','./icon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const paths=new Set(files.map(p=>new URL(p,self.registration.scope).pathname))

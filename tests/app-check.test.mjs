@@ -27,7 +27,7 @@ test('App Check and RareMind', {skip:!modules.registerHooks}, async t=>{
   firestore:'export function getFirestore(){events.push("db");return {}}',
   ai:`export class GoogleAIBackend {}
    export function getAI(){return {}}
-   export function getGenerativeModel(){
+   export function getGenerativeModel(ai,config){mock.model=config.model;
     return {async generateContent(){events.push("generate");if(mock.failure)throw Error(mock.failure);return {response:{text:()=>'{"valid":true}'}}}}
    }`
  }
@@ -53,6 +53,9 @@ test('App Check and RareMind', {skip:!modules.registerHooks}, async t=>{
  globalThis.fakeFirebase.verified=true
  assert.deepEqual(await askRare('weekly pack'),{valid:true})
  assert.deepEqual(events.slice(-2),['verify','generate'])
+ assert.equal(globalThis.fakeFirebase.model,'gemini-4-hydrogen')
+ await askRare('example',true)
+ assert.equal(globalThis.fakeFirebase.model,'gemini-3.5-flash-lite')
  for(const [error,code] of [['429 quota','limit'],['403 Forbidden','permission'],['404','unavailable'],['Network','model']]){
   globalThis.fakeFirebase.failure=error
   await assert.rejects(askRare('unlisted example',true),{code:'rare/'+code})
