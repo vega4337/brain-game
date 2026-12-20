@@ -28,7 +28,7 @@ test('App Check and RareMind', {skip:!modules.registerHooks}, async t=>{
   ai:`export class GoogleAIBackend {}
    export function getAI(){return {}}
    export function getGenerativeModel(){
-    return {async generateContent(){events.push("generate");return {response:{text:()=>'{"valid":true}'}}}}
+    return {async generateContent(){events.push("generate");if(mock.failure)throw Error(mock.failure);return {response:{text:()=>'{"valid":true}'}}}}
    }`
  }
  const hook=modules.registerHooks({resolve(url,ctx,next){
@@ -53,6 +53,11 @@ test('App Check and RareMind', {skip:!modules.registerHooks}, async t=>{
  globalThis.fakeFirebase.verified=true
  assert.deepEqual(await askRare('weekly pack'),{valid:true})
  assert.deepEqual(events.slice(-2),['verify','generate'])
+ for(const [error,code] of [['429 quota','limit'],['403 Forbidden','permission'],['404','unavailable'],['Network','model']]){
+  globalThis.fakeFirebase.failure=error
+  await assert.rejects(askRare('unlisted example',true),{code:'rare/'+code})
+ }
+ delete globalThis.fakeFirebase.failure
  globalThis.location.hostname='localhost'
  const local=await import('../cloud.js?local')
  await local.connect('init')

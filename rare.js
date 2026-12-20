@@ -111,8 +111,10 @@ export function rareMind(root,player,players,persist,copy,exit,params){
   try{
    verdict=await checkUnknown(row.q,row.raw,language,player,{enabled:ai})
   }catch(e){
-   const quota=/quota|429|resource.exhausted/i.test(String(e.code)+' '+String(e.message))
-   verdict={pts:0,pending:true,source:e.code==='rare/app-check'?'check':quota?'limit':'service'}
+   const code=String(e?.code||'').replace(/^rare\//,'').replace(/-timeout$/,'')
+   const source=code==='app-check'?'check':code==='model'&&e.code.endsWith('-timeout')?'slow':
+    ['sdk','connection','limit','permission','unavailable','response','offline','model'].includes(code)?code:'service'
+   verdict={pts:0,pending:true,source}
   }
   if(current!==revision)return
   Object.assign(row,{pending:false},verdict)
@@ -135,6 +137,13 @@ export function rareMind(root,player,players,persist,copy,exit,params){
    offline:t('Offline. Reconnect to check this answer.','Sin conexión. Vuelve a conectarte para verificar.'),
    check:t('App Check couldn’t verify this device.','App Check no pudo verificar este dispositivo.'),
    limit:t('Gemini reached a usage limit. Try later.','Gemini alcanzó el límite de uso. Inténtalo después.'),
+   connection:t('Firebase couldn’t connect. Check your network.','Firebase no pudo conectarse. Revisa tu conexión.'),
+   sdk:t('The Gemini library didn’t load. Reload MindSprint.','No se cargó la biblioteca de Gemini. Recarga MindSprint.'),
+   model:t('Couldn’t reach Gemini. Try again later.','No se pudo contactar con Gemini. Vuelve a intentarlo.'),
+   slow:t('Gemini took too long. Please retry.','Gemini tardó demasiado. Inténtalo otra vez.'),
+   permission:t('Firebase denied this request. Check AI Logic permissions.','Firebase denegó la solicitud. Revisa los permisos de AI Logic.'),
+   unavailable:t('The selected Gemini model is unavailable.','El modelo de Gemini no está disponible.'),
+   response:t('Gemini returned an incomplete score. Please retry.','Gemini no completó la puntuación. Inténtalo otra vez.'),
    service:t('The online check didn’t finish.','No se completó la verificación.')
   })[row.source]||''
  }
