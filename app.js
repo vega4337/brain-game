@@ -1,3 +1,4 @@
+import {rareMind} from './rare.js'
 import {guide,learned,remember} from './guide.js'
 import {language,lang,t,say} from './i18n.js'
 import {games,keys,levels,day,mean,overall,stats,plan,daily,fmt,difficulty,fresh} from './model.js'
@@ -213,8 +214,16 @@ function account(){
  <input type="password" id="password" autocomplete="current-password" placeholder="${t('Password')}">
  ${btn('signin',t('Sign in'),'primary')}${btn('signup',t('Create account'))}${btn('forgot',t('Send password reset'))}`)
 }
+function openRare(q){
+ dialog.close()
+ clearTimeout(advance)
+ $('header').innerHTML=$('nav').innerHTML=''
+ document.body.classList.add('play','rm')
+ stop=rareMind(main,p,data.players,persist,copy,()=>render(),q)
+}
 async function action(a,v,el){
  switch(a){
+ case 'rare':openRare();break
  case 'lang':
   p.prefs.language=v;p.changed=Date.now();render();await persist();break
  case 'resetGuides':
@@ -356,7 +365,10 @@ async function init(){
   }
  })
  const q=new URLSearchParams(location.hash.slice(1))
- if(keys.includes(q.get('g'))&&/^[1-5]$/.test(q.get('d'))&&/^[\w-]{1,60}$/.test(q.get('seed')||'')&&/^\d{1,9}$/.test(q.get('score'))){
+ if(q.has('rare')){
+  openRare(q)
+  history.replaceState(null,'',base)
+ }else if(keys.includes(q.get('g'))&&/^[1-5]$/.test(q.get('d'))&&/^[\w-]{1,60}$/.test(q.get('seed')||'')&&/^\d{1,9}$/.test(q.get('score'))){
   intro(q.get('g'),{d:+q.get('d'),seed:q.get('seed'),target:+q.get('score'),challenge:'shared'})
   history.replaceState(null,'',base)
  }

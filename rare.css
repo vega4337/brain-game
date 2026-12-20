@@ -1,0 +1,59 @@
+.rm-link{background:linear-gradient(95deg,#292557 40%,#53458d);border:1px solid #9087dc55;color:white;display:flex;text-align:left;justify-content:start;padding:0;overflow:hidden;gap:14px;border-radius:20px}
+.rm-link img{width:30%;height:91px;object-fit:cover}
+.rm-link span{font-size:19px;line-height:1.2}
+.rm-link small{display:block;margin-top:5px;color:#e0defc;font-weight:500}
+.rm-link svg{margin-left:auto;margin-right:14px}
+body.rm{background:radial-gradient(ellipse at 50% 10%,#282451,transparent 65%),#10142e;color:#fff;--muted:#c9c8eb;--accent:#9cf5dd;--line:#ffffff20;--soft:#ffffff0c;color-scheme:dark}
+.rm #shell{max-width:560px;padding-bottom:30px}
+.rm main{display:block}
+.rare{--gold:#ffe49b;padding:0 0 calc(25px + env(safe-area-inset-bottom));text-align:center;overflow-wrap:anywhere}
+.rare .row{min-height:46px}
+.rare button{border-radius:16px}
+.rare button:focus-visible,.rare input:focus-visible{outline:3px solid #bda7ff;outline-offset:2px}
+.rare .rm-back{padding:8px 13px;font-size:14px}
+.rm-brand{font-size:20px;letter-spacing:-1px;font-weight:850}
+.rm-brand i{color:var(--gold);font-style:normal}
+.rm-cover{display:block;width:100%;border-radius:26px 26px 0 0;margin:12px 0 0}
+.rm-intro{background:#10142e;border-radius:0 0 24px 24px;padding:2px 10px 18px}
+.rm-intro h1{font-size:40px;font-weight:900;letter-spacing:-2px}
+.rm-intro p{font-size:16px;margin-top:5px}
+.rare .rm-go{width:100%;background:var(--accent);color:#102442;font-size:17px;font-weight:800;min-height:56px}
+.rm-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.rm-modes button,.rare button.rm-daily{display:grid;gap:3px;padding:14px 8px}
+.rm-daily small{color:#254458}
+.rm-modes small,.rm-daily small{font-weight:500}
+.rm-modes button:last-child{grid-column:span 2}
+.rm-tag{letter-spacing:2px;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase}
+.rare details{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:18px;text-align:left}
+.rare summary{cursor:pointer;font-weight:700}
+.rare details p{font-size:14px;margin-top:10px}
+.rm-steps{display:flex;gap:6px;margin:16px 0 24px}
+.rm-steps span{flex:1;height:6px;border-radius:9px;background:#ffffff23}
+.rm-steps .now{background:white;box-shadow:0 0 12px #ffffff73}
+.rm-time{height:5px;background:#ffffff20;overflow:hidden;border-radius:6px;margin:9px 0}
+.rm-time div{height:100%;background:var(--accent);transform-origin:left}
+.rm-question{padding:clamp(12px,4vh,40px) 0 26px}
+.rare h2{font-size:clamp(25px,6vw,33px);line-height:1.15;text-wrap:balance;margin:12px 0}
+.rm-rule{display:inline-block;border:1px solid #ffe49b66;color:var(--gold);padding:6px 16px;border-radius:30px;font-weight:700}
+.rare input[type=text]{background:#fff;color:#171737;font-size:21px;font-weight:650;text-align:center;width:100%;height:60px;border-radius:16px}
+.rare input::placeholder{color:#75768f;font-size:17px;font-weight:400}
+.rare form{gap:10px}
+.rare .rm-skip{background:none;border:none;color:var(--muted);width:100%}
+.rm-medal{font-size:70px;font-weight:900;line-height:1.2;letter-spacing:-4px;color:var(--tier);text-shadow:0 0 36px color-mix(in srgb,var(--tier),transparent 64%)}
+.rm-result{background:linear-gradient(145deg,#ffffff10,#ffffff06);border:1px solid var(--line);border-radius:26px;margin:18px 0;padding:24px 16px}
+.rm-answer{display:flex;text-align:left;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rm-answer div{flex:1;min-width:0}
+.rm-answer small{display:block}
+.rm-answer b{font-variant-numeric:tabular-nums}
+.rm-answer:last-child{border:none}
+.rm-actions{display:grid;gap:10px;margin-top:14px}
+.rare .rm-note{color:var(--gold);margin:10px 0}
+@media(prefers-reduced-motion:no-preference){.rm-medal{animation:rm-rise .35s ease-out}@keyframes rm-rise{from{transform:translateY(12px) scale(.8);opacity:.3}}}
+@media(max-height:700px){.rm-question{padding:8px 0 15px}.rm-steps{margin:8px 0}.rm-result{padding:14px}.rm-cover{max-height:145px;object-fit:cover}}
+
+body.rm{min-height:100vh;min-height:100dvh;background-repeat:no-repeat}
+.rare:has(.rm-steps){min-height:calc(100svh - 52px);position:relative;isolation:isolate}
+.rare:has(.rm-steps)::after{content:"";display:block;position:absolute;bottom:0;left:0;right:0;aspect-ratio:640/260;background:url('./rare-art.svg') center/cover;mask-image:linear-gradient(transparent,#000 45%);opacity:.85;z-index:-1;border-radius:0 0 22px 22px}
+@media(max-height:740px),(min-width:480px) and (max-height:850px){.rare:has(.rm-steps)::after{display:none}}
+.rare .rm-result{background:#252647}
+.rare .rm-result h2:first-letter,.rare .rm-answer div:first-letter{text-transform:uppercase}

@@ -9,6 +9,7 @@ export const tabs=(action,items,value)=>`<div class="strip">${items.map(([k,n])=
 export const line=(action,img,title,sub)=>btn(action,`${img}<span>${title}<small>${sub}</small></span>${icon('next')}`,'line')
 export const heading=(title,action,label)=>`<div class="row"><h2>${title}</h2>${btn(action,label,'plain')}</div>`
 const grid=(ks,s)=>`<div class="grid">${ks.map(k=>btn('intro:'+k,`${art(k)}${keys.indexOf(k)>4?`<span class="pill">${t('NEW')}</span>`:''}<b>${t(games[k][0])}</b><small>${s.records[k]?t('Best · ')+fmt(s.records[k]):t(games[k][1])}</small>`)).join('')}</div>`
+const rareLine=()=>btn('rare','<img src="rare-art.svg" alt=""><span>RareMind<small>'+say('Find the rarest answer','Busca la respuesta más rara')+'</small></span>'+icon('next'),'rm-link')
 export const dailyLine=()=>line('daily',art(daily()),t('Daily challenge'),t(games[daily()][0])+t(' · Same round for everyone'))
 export function home(p,s){
  const done=p.sessions.filter(x=>x.workout===day()),finished=s.workouts.has(day())
@@ -22,6 +23,7 @@ export function home(p,s){
  <div><strong>${overall(p.sessions)??'—'}</strong><small>${t('Sprint index')}</small></div>
  <div><strong>${fmt(s.plays)}</strong><small>${t('Plays')}</small></div>
  <div><strong class="meter" style="--xp:${s.xp%1000/10}%">${s.level}</strong><small>${t('Level')}</small></div></button>
+ ${rareLine()}
  ${dailyLine()}
  ${heading(p.sessions.length?t('Play again'):t('Try a game'),'tab:Games',t('All games ')+icon('arrow'))}
  ${grid(recent,s)}
@@ -30,6 +32,7 @@ export function home(p,s){
 export function library(s,category){
  const labels=['All',...new Set(keys.map(k=>games[k][1]))]
  return `<h1>${t('Games')}</h1>${tabs('category',labels.map(v=>[v,t(v)]),category)}
+ ${category==='All'?rareLine():''}
  ${grid(keys.filter(k=>category==='All'||games[k][1]===category),s)}
  ${dailyLine()}${line('family',icon('family'),t('Play together'),t('Pass the phone or send a challenge'))}`
 }
@@ -70,6 +73,7 @@ export function family(players,remote=[]){
  const table=[...players.map(standing),...remote].sort((a,b)=>b.total-a.total)
  return `${heading(t('Family league'),'tab:Home',t('Close'))}
  <p>${t('Play the daily challenge. Your best score each day counts toward the weekly championship, starting Monday.')}</p>
+ ${rareLine()}
  ${dailyLine()}
  <div class="panel stack"><h2>${t('This week')}</h2>
  <div class="row"><small>${t('Player')}</small><small>${t('Today / Week')}</small></div>

@@ -1,5 +1,6 @@
 import {lang} from './i18n.js'
 import {firebaseConfig,vapidKey} from './config.js'
+import {mergeRare} from './rare-engine.js'
 import {clean} from './store.js'
 import {standing,day,weekStart,stats} from './model.js'
 export const cloud={enabled:!!firebaseConfig,status:firebaseConfig?'Sign in to sync':'Device only · Save a backup',user:null}
@@ -43,6 +44,7 @@ export async function sync(data){
   const meta=doc.data()
   let p=data.players.find(x=>x.id===doc.id)
   if(p&&p.owner!==uid)continue
+  if(p)p.rare=mergeRare(p.rare||[],meta.rare||[])
   if(!p||meta.changed>(p.changed||0)){
    const next=clean({...meta,sessions:[]})
    if(!p){p=next;data.players.push(p)}
@@ -69,8 +71,10 @@ export async function sync(data){
   const summary={lastWorkout:[...st.workouts].sort().at(-1)||'',lastPlay:p.sessions.at(-1)?.day||'',streak:st.streak}
   await F.runTransaction(db,async tx=>{
    const ref=F.doc(db,path),current=await tx.get(ref)
+   const rare=mergeRare(current.data()?.rare||[],p.rare||[])
    if(!current.exists()||current.data().changed<=changed)
-    tx.set(ref,{name,email,prefs,legacy,changed,room,...summary})
+    tx.set(ref,{name,email,prefs,legacy,changed,room,rare,...summary})
+   else if(rare.length)tx.set(ref,{rare},{merge:true})
   })
   if(room)await league(p)
  }
@@ -101,4 +105,23 @@ export async function subscribe(p,prefs,on){
  if(!on)return F.deleteDoc(ref)
  const token=await M.getToken(messaging,{vapidKey,serviceWorkerRegistration:await navigator.serviceWorker.ready})
  await F.setDoc(ref,{token,zone:Intl.DateTimeFormat().resolvedOptions().timeZone})
+}
+
+// Optional, user-initiated AI calls. No provider credentials in the client.
+export async function askRare(prompt,judge=false){
+ if(!app||!cloud.user||!navigator.onLine)throw Error('Sign in online')
+ let timer
+ async function request(){
+  const {getAI,getGenerativeModel,GoogleAIBackend}=await import(sdk+'ai.js')
+  const ai=getAI(app,{backend:new GoogleAIBackend()})
+  const model=getGenerativeModel(ai,{model:'gemini-4-hydrogen',generationConfig:{
+   responseMimeType:'application/json',temperature:judge?0:.9,maxOutputTokens:judge?1024:6000}})
+  const result=await model.generateContent(prompt)
+  return JSON.parse(result.response.text())
+ }
+ try{
+  return await Promise.race([request(),new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Error('Timeout')),judge?9000:25000)
+  })])
+ }finally{clearTimeout(timer)}
 }

@@ -1,6 +1,6 @@
 # MindSprint
 
-[Play MindSprint](https://vega4337.github.io/brain-game/) · Eight games, daily training, local profiles, friendly competitions and optional Firebase services.
+[Play MindSprint](https://vega4337.github.io/brain-game/) · Eight training games plus RareMind, daily training, local profiles, friendly competitions and optional Firebase services.
 
 ## Play
 
@@ -26,7 +26,7 @@ Before release check every game on small screens, restart mid-countdown, try the
 
 ## Optional Firebase deployment
 
-The checked-in config intentionally disables network accounts. Local play does not need a cloud project. Use a **dedicated** project and default Firestore database. Never publish private keys, service account credentials or admin tokens.
+The checked-in config enables optional accounts for the MindSprint project. Local play does not need a cloud project. Use a **dedicated** project and default Firestore database. Never publish private keys, service account credentials or admin tokens.
 
 1. Register a Web app in Firebase, create Firestore in production mode and enable Google and email/password providers in Authentication. Authorize vega4337.github.io and any other actual hosting domain.
 2. From this directory with Firebase CLI authenticated, select the dedicated project using firebase use --add. Review and deploy the included rules using firebase deploy --only firestore:rules. This replaces the selected project's Firestore rules. Confirm in the emulator that a second account cannot read another account's profile or write its scores.
@@ -41,3 +41,24 @@ This implementation is sized for a small family. Sync reads the linked histories
 Use EN / ES in the header. Until a player chooses, Spanish device locales default to Spanish and other locales to English. Choosing a language saves it with that player. Home Screen notifications use the last active language on that installation. Names, scores, challenge seeds, and game identifiers are unchanged.
 
 Each player gets a short walkthrough per game on first launch, including workouts. Existing profiles get one introduction to each game after this upgrade. Leave “Skip this tutorial next time” checked when starting to remember that game. Profile > Reset tutorials clears only this player's tutorial choices. How to play pauses a live round, including countdown and response clocks. The help offer appears once per round after three consecutive errors. Guided practice uses fixed examples and has no scoring or timer. Tutorial choices and language travel with backups and linked profile preferences.
+
+## RareMind
+
+Open RareMind from Home, Games or Family. A direct link ending in #rare opens its menu. Each game has seven prompts. Timed modes allow 25 seconds per answer. A day and language select the daily set. Family links carry a seed, language and target score. Recipients need the same deck version. Scores are self-reported and a shared link carries no names or typed answers. Daily replays are allowed. RareMind tracks its own results separately from the training index and weekly league.
+
+Unlimited and Relaxed use a new seed, avoid recent questions and adjust estimates using recent answer choices on the device across profiles, including linked history. Repeated choices gradually lose points. Daily and Family use fixed estimates so a challenge stays comparable. Tiers are estimates, not percentages of global players. The game retains up to 80 completed rounds per profile, including question and matching answer IDs, dates, totals, modes and languages. These records travel in backups and with linked Firebase profile metadata. Free text is omitted.
+
+The offline deck includes 62 topics in two languages. Word rules apply to the primary name in the question language. Three of the seven prompts normally have constraints. Constrained prompts can recur with different rules. Acceptable answers outside the list can be missed. Keep topic and answer order stable when extending the data because history uses their indices. Rebuild from the project root with the versions in tools/compile.py using python tools/compile.py. Run node --test tests/*.mjs and update the worker cache version before releasing changes.
+
+### Optional online features
+
+Enable Firebase AI Logic with the Gemini Developer API for the existing project before testing AI. Run the following from the repo root using an authorized account.
+
+    npx -y firebase-tools@latest login
+    npx -y firebase-tools@latest init ailogic --project mindsprint-4337
+
+Review quota, billing and App Check settings in Firebase before enabling public use. Keep API secrets out of this client. Signed-in players can request a pack under Optional AI. The first request each week generates up to seven prompts per language, cached on the device until the week changes. Loading the pack adds one bonus slot to each solo round during the visit. An unlisted response on an unconstrained solo question can be sent to Gemini only by tapping the review button. AI results may be inaccurate. Daily and Family never use the model. Test each feature after provisioning and confirm an offline round still works.
+
+### Deck credits
+
+The generated rare-data.js dataset is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The compilation selects and combines original questions, translated names, geographic records and transformed frequency ranks. Frequency data from [wordfreq by Robyn Speer](https://github.com/rspeer/wordfreq) under CC BY-SA 4.0. Geographic data from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via geonamescache. Localized names from Unicode CLDR via Babel and emoji. See [third-party notices](tools/credits.txt).

@@ -1,3 +1,4 @@
+import {mergeRare} from './rare-engine.js'
 import {fresh,migrate,keys} from './model.js'
 let db
 export async function load(){
@@ -33,6 +34,7 @@ export function save(data){
 export function clean(raw){
  const p=fresh()
  if(!raw||typeof raw.name!=='string'||!Array.isArray(raw.sessions))throw Error('Invalid profile')
+ p.rare=mergeRare(raw.rare||[])
  p.name=raw.name.slice(0,24)||'Player'
  p.email=String(raw.email||'').slice(0,180)
  for(const [k,v] of Object.entries(p.prefs)){
